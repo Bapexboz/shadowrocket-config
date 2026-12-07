@@ -1,5 +1,15 @@
 # 项目会话日志
 
+## 2026-12-07 — X 规则独立分组与「在公司走代理」默认改直连
+<!-- project-log-id: shadow-20261207-x-company-proxy -->
+
+- 状态：配置已改，已推送到远程；待在 Shadowrocket 更新远程配置并验证。
+- 范围：Shadowrocket.conf、project-log.md。
+- 任务背景：原「在公司走代理」分组同时承载 x.com、微信输入法与 WeChat 规则集，无法区分「走到哪都需要代理」（x.com）与「只在公司需要代理」（微信输入法）；且规则直接指节点组会串层。
+- 实际完成：新增服务组 `🐦 X / 推特`（成员与默认出口同 AI/Meta 组，默认 TmhHost 住宅 IP），x.com、twitter.com、twimg.com、t.co 四条规则指到该组；「在公司走代理」分组默认选择改 DIRECT（成员不变），微信输入法 6 条域名仍指该组、到公司手动切换；WeChat.list 规则集本次未动（微信在公司直连是否通尚未验证）。
+- 决策与口径：规则只指服务组、服务组再指节点组，不跨层；本次不引入「场景」双配置方案（维护成本与定位权限），后续觉得手动切换烦再议。
+- 待确认 / 下一步：Shadowrocket 更新远程配置后，核对「在公司走代理」分组本地保存的选择（可能仍停在 TmhHost，需手动点一次 DIRECT）；在公司验证微信输入法切代理后可用、5G 下 x.com 与微信输入法均正常。
+
 ## 2026-10-25 — ChinaMax 与 AI 窄补丁
 <!-- project-log-id: shadow-20261025-chinamax-ai -->
 
@@ -35,3 +45,4 @@
 - 决策与口径：使用准确名称 TmhHost LA Hysteria2、TmhHost LA REALITY、V.PS Tokyo Hysteria2、V.PS Tokyo REALITY；节点凭据仍由客户端保存。静态引用检查不代表节点可连接。
 - 本地产物：两份配置文件与本日志。
 - 待确认 / 下一步：在 Shadowrocket 更新远程配置，核对已保存的策略选择，再验证 TypeSafe API 与 GitHub 连通性。
+
