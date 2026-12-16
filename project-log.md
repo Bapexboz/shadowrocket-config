@@ -1,5 +1,16 @@
 # 项目会话日志
 
+## 2026-12-16 — 上班配置改为脚本生成完整文件
+<!-- project-log-id: shadow-20261216-office-generated -->
+
+- 状态：配置已改，已推送到远程；待手机更新上班配置并验证。
+- 范围：scripts/build-office.py（新增）、Shadowrocket-Office.conf、project-log.md。
+- 任务背景：手机上场景已能按公司 Wi-Fi 切到上班配置，但上班配置只显示一个分组；本机主配置名为「shadowrocket」，与 `include = Shadowrocket.conf` 对不上，include 很可能未生效。
+- 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)。
+- 实际完成：弃用 include；新增 `scripts/build-office.py`，从主配置生成完整上班配置，只改 update-url（指向上班配置自身）和「在公司走代理」默认值（🚀 节点选择）；`--check` 可检查是否同步。
+- 决策与口径：上班配置不手改；每次改主配置后运行 `python3 scripts/build-office.py` 并一起提交。
+- 待确认 / 下一步：手机对上班配置点“更新配置”，确认分组齐全、「在公司走代理」为 🚀 节点选择，并用代理日志抽查规则命中。
+
 ## 2026-12-16 — 新增上班配置（场景切换）；日本节点组改为直接包含节点
 <!-- project-log-id: shadow-20261216-office-scene -->
 
