@@ -1,5 +1,16 @@
 # 项目会话日志
 
+## 2026-12-16 — 恢复 V.PS 东京并新建日本节点自动切换组；TmhHost 默认改 REALITY
+<!-- project-log-id: shadow-20261216-japan-fallback -->
+
+- 状态：配置已改，已推送到远程；待在 Shadowrocket 更新远程配置并验证。
+- 范围：Shadowrocket.conf、project-log.md。
+- 任务背景：12-14 因怀疑 V.PS IP 被 Meta 判定受限地区而移除该分组；用户确认当时是 Muse 自身事故，V.PS 实际稳定，希望与 Lightsail 合并为日本节点组。另外 TmhHost 的 Hysteria2 线路不稳定。
+- 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)，用于远程配置更新。
+- 实际完成：恢复 `🗼 V.PS东京`（只含两个 V.PS 节点，默认 REALITY）；新增 `🇯🇵 日本节点 = fallback`，V.PS 为主、Lightsail 为备，每 300 秒用 generate_204 测试；各服务分组中的 `🇯🇵 Lightsail东京` 选项替换为 `🇯🇵 日本节点`；🚀 节点选择、Meta、X / 推特、油管视频默认改为日本节点；`🏠 TmhHost住宅IP` 默认改为 TmhHost LA REALITY。
+- 决策与口径：两层结构（日本节点 → 供应商分组 → 节点），供应商分组不再包含 🚀 节点选择 等回指，避免循环；静态检查通过（成员、默认值、规则引用、无循环）。
+- 待确认 / 下一步：客户端更新远程配置后，核对各分组本地选择、日本节点组的测试结果与实际出口。
+
 ## 2026-12-16 — Paseo 域名归入代码托管分组
 <!-- project-log-id: shadow-20261216-paseo-code-hosting -->
 
