@@ -1,5 +1,16 @@
 # 项目会话日志
 
+## 2026-12-16 — 配置体检与小修
+<!-- project-log-id: shadow-20261216-review-fixes -->
+
+- 状态：配置已改，已推送到远程；待客户端更新后验证 Gemini 出口与分组默认值。
+- 范围：Shadowrocket.conf、Shadowrocket-Office.conf（脚本生成）、project-log.md。
+- 任务背景：用户要求扫描配置并测试可优化项。体检发现：Google.list 排在 AI 规则前，Gemini/AI Studio/NotebookLM 实际走谷歌分组；TmhHost 组与 🚀 节点选择 互相包含；4 个分组无显式默认值；一条重复规则；bypass-system 已停用。另发现 Advertising/ChinaMax/Global 只引用了 .list，未引用 _Domain.list（实测国内站仍靠 IP 规则正确直连，暂不处理）。
+- 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)。
+- 实际完成：在 Google.list 前新增 13 条 Google AI 域名→🤖 AI 服务（未整体前移 Gemini.list，避免 apis.google.com 与 colab 关键字带走 Google 登录）；TmhHost 组只保留自身两个节点；微软/苹果推送/电报/TikTok 写明默认值（与现状一致）；删除重复规则与 bypass-system。静态检查通过。
+- 决策与口径：节点实测（公司网络）V.PS REALITY 40 次失败 6 次、握手 0.5–2 秒；Lightsail Hysteria2 25/25、握手中位数 0.15 秒。日本节点组顺序待用户决定。
+- 待确认 / 下一步：客户端更新两份配置；确认 Gemini 走 TmhHost；决定日本节点主线路。
+
 ## 2026-12-16 — 公司里只让微信语音输入走代理
 <!-- project-log-id: shadow-20261216-wetype-only -->
 
