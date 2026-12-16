@@ -1,5 +1,16 @@
 # 项目会话日志
 
+## 2026-12-16 — Paseo 域名归入代码托管分组
+<!-- project-log-id: shadow-20261216-paseo-code-hosting -->
+
+- 状态：配置已改，已推送到远程；待在 Shadowrocket 更新远程配置并验证。
+- 范围：Shadowrocket.conf、project-log.md。
+- 任务背景：Paseo 插件更新（Paseo Cafe）访问 plugins.paseo.sh 时频繁失败；排查发现 paseo 相关域名无专门规则，落到 `FINAL,🐟 漏网之鱼`，跟随当时的洛杉矶节点，约四分之一请求断开；切到 Lightsail 东京后稳定。
+- 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)，用于远程配置更新。
+- 实际完成：在 GitHub/GitLab/Atlassian 规则集之后新增 `DOMAIN-SUFFIX,paseo.sh` 与 `DOMAIN-SUFFIX,paseo.cafe`，均指向 `🐱 代码托管`（覆盖 plugins.paseo.sh、relay.paseo.sh、paseo.cafe）；分组成员与默认选择未改。
+- 决策与口径：规则只指服务组，不直接指节点组；registry.npmjs.org（插件依赖下载）本次未纳入，仍走漏网之鱼。
+- 待确认 / 下一步：Shadowrocket 更新远程配置后，核对本地保存的分组选择未被重置，再在 Paseo Cafe 验证插件更新。
+
 ## 2026-12-07 — X 规则独立分组与「在公司走代理」默认改直连
 <!-- project-log-id: shadow-20261207-x-company-proxy -->
 
