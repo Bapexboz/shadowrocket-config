@@ -11,7 +11,9 @@
 - 决策与口径：节点实测（公司网络）V.PS REALITY 40 次失败 6 次、握手 0.5–2 秒；Lightsail Hysteria2 25/25、握手中位数 0.15 秒。日本节点组顺序待用户决定。
 - 追加：用户决定日本节点组改为 Lightsail 优先（Lightsail Hysteria2 → Lightsail REALITY → V.PS REALITY → V.PS Hysteria2）。
 - 追加：Grok（grok.com、x.ai）与 Cursor（cursor.com、cursor.sh、cursorapi.com）改走 🤖 AI 服务；Ⓜ️ 微软服务 默认改为 DIRECT。
-- 待确认 / 下一步：客户端更新两份配置；确认 Gemini/Grok/Cursor 走 TmhHost、日本节点组自动选中 Lightsail、微软 365 直连可用（个人版 OneDrive 直连可能不稳）。
+- 实测（更新后，公司网络）：日本节点出口 Lightsail 54.178.201.231；grok.com、x.ai 出口洛杉矶；Gemini/AI Studio/Cursor 握手与洛杉矶线路一致；微软直连 0.41–0.65 秒可用，但 onedrive.live.com 直连证书不匹配打不开。
+- 追加：Ⓜ️ 微软服务 改回默认 🚀 节点选择。
+- 待确认 / 下一步：客户端更新后确认 OneDrive 可打开、微软服务走 Lightsail。
 
 ## 2026-12-16 — 公司里只让微信语音输入走代理
 <!-- project-log-id: shadow-20261216-wetype-only -->
