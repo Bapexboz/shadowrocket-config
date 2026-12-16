@@ -1,5 +1,16 @@
 # 项目会话日志
 
+## 2026-12-16 — 新增上班配置（场景切换）；日本节点组改为直接包含节点
+<!-- project-log-id: shadow-20261216-office-scene -->
+
+- 状态：配置已改，已推送到远程；include 覆盖分组是否生效、场景是否按 Wi-Fi 自动切换，待客户端验证。
+- 范围：Shadowrocket.conf、Shadowrocket-Office.conf（新增）、project-log.md。
+- 任务背景：「在公司走代理」默认直连，到公司需手动切换；用户希望用 Shadowrocket 场景按公司 Wi-Fi 自动切换。另查手册发现自动测试类分组不建议嵌套分组。
+- 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)；场景与 include 口径参考 [LOWERTOP/Shadowrocket 手册](https://github.com/LOWERTOP/Shadowrocket)。
+- 实际完成：新增 `Shadowrocket-Office.conf`，`include = Shadowrocket.conf` 继承主配置，只覆盖「在公司走代理」默认为 🚀 节点选择；`🇯🇵 日本节点` 改为 fallback 直接包含 4 个节点（V.PS REALITY → V.PS Hysteria2 → Lightsail Hysteria2 → Lightsail REALITY）；供应商分组保留并加入 🚀 节点选择 的可选项。
+- 决策与口径：场景切换的是整份配置文件，故用 include 做差异文件，避免维护两份完整配置；公司 Wi-Fi 名称只写入本机场景设置，不进仓库。
+- 待确认 / 下一步：本机添加上班配置并核对 include 的文件名；确认上班配置里「在公司走代理」为 🚀 节点选择 且其余分组齐全；配置场景并在公司/非公司网络各验证一次。
+
 ## 2026-12-16 — 恢复 V.PS 东京并新建日本节点自动切换组；TmhHost 默认改 REALITY
 <!-- project-log-id: shadow-20261216-japan-fallback -->
 
