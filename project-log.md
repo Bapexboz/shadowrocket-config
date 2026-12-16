@@ -1,20 +1,32 @@
 # 项目会话日志
 
+## 2026-12-16 — 美团 App 偶发变慢排查（不改配置，观察中）
+<!-- project-log-id: shadow-20261216-meituan-check -->
+
+- 状态：排查完成，决定不修改，观察中。
+- 范围：无配置改动（仅排查）。
+- 任务背景：手机上访问美团 App 偶尔特别慢，怀疑域名误走代理。
+- 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)。排查材料：手机代理日志导出 `proxy-2026-12-16-122919.db`（12:29–12:37，289 条：DIRECT 238、PROXY 41、REJECT 10）。
+- 排查结论：美团未误走代理。32 个美团/大众点评/猫眼常用域名中，29 个可解析的全部在国内 IP 段（命中 ChinaMax 或 GEOIP,CN → DIRECT）；无广告或关键字规则误匹配；美团相关请求全为 DIRECT。日志中与美团有关的 REJECT 仅 6 条：启动时 `httpdns.meituan.com`（1 次）、`httpdns.baidubce.com`（2 次）、`203.107.1.x`（阿里云 HTTPDNS，3 次）被 🧱 DNS 防泄露 拦截，随后 App 回退系统解析。是否因此变慢未证实（日志无耗时字段）。
+- 决策与口径：暂不添加美团直连规则，也不放行百度/阿里云 HTTPDNS（多个 App 共用，放行影响面大）。备选方案：在 DNS 防泄露前加 6 条美团系直连规则（meituan.com、meituan.net、sankuai.com、dianping.com、dpfile.com、maoyan.com）以放行美团自有 HTTPDNS。
+- 待确认 / 下一步：用户后续观察美团是否仍慢；若仍慢，再考虑上述直连规则。排查中另发现并已确认飞书域名走日本节点，见「飞书域名归入办公地址」。
+- 导出说明：Shadowrocket 代理日志导出在开启记录时首次导出为空（空 SQLite，4 KB），关闭记录后重新导出为 139 KB 且可读；以后取日志直接截图或关闭记录后再导出。
+
 ## 2026-12-16 — 飞书域名归入办公地址
 <!-- project-log-id: shadow-20261216-lark-office -->
 
-- 状态：配置已改，已推送到远程；待客户端更新后验证。
+- 状态：已验证完成。Mac 两份配置均为 3/3 条飞书规则 → 🏢 办公地址；实测 feishu.cn、larkoffice.com、larksuite.com 握手 0.04–0.08 秒（直连）；用户确认手机也已更新配置。
 - 范围：Shadowrocket.conf、Shadowrocket-Office.conf（脚本生成）、project-log.md。
 - 任务背景：排查手机上美团偶尔很慢。手机代理日志（12:29–12:37，289 条）显示美团全部直连，未误走代理；启动时 httpdns.meituan.com、百度与阿里云 HTTPDNS 被 🧱 DNS 防泄露 拦截（是否导致变慢未证实，用户决定暂不处理）。同时发现 ccm16-frontier-my.larkoffice.com 落到 FINAL 走日本节点。
 - 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)。
 - 实际完成：新增 larkoffice.com、feishu.cn、larksuite.com → 🏢 办公地址（默认 DIRECT）。
 - 决策与口径：美团直连规则与 HTTPDNS 放行本次不做。
-- 待确认 / 下一步：客户端更新两份配置后，确认飞书请求命中 🏢 办公地址 → DIRECT。
+- 待确认 / 下一步：无。ccm16-frontier-my.larkoffice.com 服务器在海外（Akamai），直连握手约 0.4 秒属正常；手机端可在代理日志确认命中 🏢 办公地址 → DIRECT。
 
 ## 2026-12-16 — 配置体检与小修
 <!-- project-log-id: shadow-20261216-review-fixes -->
 
-- 状态：配置已改，已推送到远程；待客户端更新后验证 Gemini 出口与分组默认值。
+- 状态：已验证完成（Mac，公司网络，上班配置生效；手机由用户确认已更新）。
 - 范围：Shadowrocket.conf、Shadowrocket-Office.conf（脚本生成）、project-log.md。
 - 任务背景：用户要求扫描配置并测试可优化项。体检发现：Google.list 排在 AI 规则前，Gemini/AI Studio/NotebookLM 实际走谷歌分组；TmhHost 组与 🚀 节点选择 互相包含；4 个分组无显式默认值；一条重复规则；bypass-system 已停用。另发现 Advertising/ChinaMax/Global 只引用了 .list，未引用 _Domain.list（实测国内站仍靠 IP 规则正确直连，暂不处理）。
 - 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)。
@@ -23,8 +35,10 @@
 - 追加：用户决定日本节点组改为 Lightsail 优先（Lightsail Hysteria2 → Lightsail REALITY → V.PS REALITY → V.PS Hysteria2）。
 - 追加：Grok（grok.com、x.ai）与 Cursor（cursor.com、cursor.sh、cursorapi.com）改走 🤖 AI 服务；Ⓜ️ 微软服务 默认改为 DIRECT。
 - 实测（更新后，公司网络）：日本节点出口 Lightsail 54.178.201.231；grok.com、x.ai 出口洛杉矶；Gemini/AI Studio/Cursor 握手与洛杉矶线路一致；微软直连 0.41–0.65 秒可用，但 onedrive.live.com 直连证书不匹配打不开。
-- 追加：Ⓜ️ 微软服务 改回默认 🚀 节点选择。
-- 待确认 / 下一步：客户端更新后确认 OneDrive 可打开、微软服务走 Lightsail。
+- 追加：Ⓜ️ 微软服务 改回默认 🚀 节点选择（直连握手 0.4–0.65 秒，比走 Lightsail 0.15 秒慢）。
+- 实测（改回后，公司网络）：Outlook 0.23–0.28 秒、登录页 0.21–0.27 秒、Teams 0.24–0.38 秒、office.com 0.27–0.29 秒；onedrive.live.com 按 Shadowrocket 规则走代理可正常跳转。
+- 已知环境限制：这台公司 Mac 的 `/etc/hosts` 由公司 puppet（2026-11-16 写入）固定 `122.14.229.7 onedrive.live.com` 与 `drive.google.com`，程序不经 Shadowrocket 直接连该地址而失败（个人版 OneDrive、Google 云端硬盘打不开）。属公司管控，未修改，也不建议绕过；手机或其他电脑不受影响。
+- 待确认 / 下一步：无（手机端可确认 OneDrive 能打开）。
 
 ## 2026-12-16 — 公司里只让微信语音输入走代理
 <!-- project-log-id: shadow-20261216-wetype-only -->
@@ -34,7 +48,7 @@
 - 任务背景：公司网络下微信输入法语音识别直连不可用，此前 WeChat.list 整体指向「在公司走代理」，上班配置下整个微信（含微信支付 tenpay）走日本节点，延迟高且有风控风险。
 - 实际完成：Mac 上监听 WeType 进程连接，语音输入期间只有一条到 wetype.weixin.qq.com:443 的长连接；WeChat.list 改指 `🔒 国内服务`；6 条输入法显式规则保留在 WeChat.list 之前并更新注释；重新生成上班配置。
 - 决策与口径：微信消息本身传输加密，直连不暴露内容；只保留功能必需的代理。手机端域名未单独抓取。
-- 待确认 / 下一步：两端更新两份配置后，在公司 Wi-Fi 下确认语音输入可用、微信走直连；若手机语音失败，用代理日志补充域名。
+- 待确认 / 下一步：无。后续如手机上语音输入再出现异常，用代理日志补充域名。
 
 ## 2026-12-16 — 上班配置改为脚本生成完整文件
 <!-- project-log-id: shadow-20261216-office-generated -->
@@ -45,40 +59,43 @@
 - 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)。
 - 实际完成：弃用 include；新增 `scripts/build-office.py`，从主配置生成完整上班配置，只改 update-url（指向上班配置自身）和「在公司走代理」默认值（🚀 节点选择）；`--check` 可检查是否同步。
 - 决策与口径：上班配置不手改；每次改主配置后运行 `python3 scripts/build-office.py` 并一起提交。
-- 待确认 / 下一步：手机对上班配置点“更新配置”，确认分组齐全、「在公司走代理」为 🚀 节点选择，并用代理日志抽查规则命中。
+- 后续验证：手机与 Mac 上班配置均规则齐全（83 条规则、26 分组）。2026-12-16 手机代理日志（公司网络）显示各分组按上班配置的选择走代理（如 Meta、WhatsApp → 🇯🇵 日本节点；futuhk → 🏠 TmhHost住宅IP），确认场景已切到上班配置。
+- 待确认 / 下一步：无。每次改主配置后运行脚本并 `--check`。
 
 ## 2026-12-16 — 新增上班配置（场景切换）；日本节点组改为直接包含节点
 <!-- project-log-id: shadow-20261216-office-scene -->
 
-- 状态：配置已改，已推送到远程；include 覆盖分组是否生效、场景是否按 Wi-Fi 自动切换，待客户端验证。
+- 状态：已被后续「脚本生成完整上班配置」替代。include 方案在本机（主配置名为「shadowrocket」，与引用名不符）未生效：上班配置只显示一个分组；场景按 Wi-Fi 切换本身有效。
 - 范围：Shadowrocket.conf、Shadowrocket-Office.conf（新增）、project-log.md。
 - 任务背景：「在公司走代理」默认直连，到公司需手动切换；用户希望用 Shadowrocket 场景按公司 Wi-Fi 自动切换。另查手册发现自动测试类分组不建议嵌套分组。
 - 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)；场景与 include 口径参考 [LOWERTOP/Shadowrocket 手册](https://github.com/LOWERTOP/Shadowrocket)。
 - 实际完成：新增 `Shadowrocket-Office.conf`，`include = Shadowrocket.conf` 继承主配置，只覆盖「在公司走代理」默认为 🚀 节点选择；`🇯🇵 日本节点` 改为 fallback 直接包含 4 个节点（V.PS REALITY → V.PS Hysteria2 → Lightsail Hysteria2 → Lightsail REALITY）；供应商分组保留并加入 🚀 节点选择 的可选项。
 - 决策与口径：场景切换的是整份配置文件，故用 include 做差异文件，避免维护两份完整配置；公司 Wi-Fi 名称只写入本机场景设置，不进仓库。
-- 待确认 / 下一步：本机添加上班配置并核对 include 的文件名；确认上班配置里「在公司走代理」为 🚀 节点选择 且其余分组齐全；配置场景并在公司/非公司网络各验证一次。
+- 结论：不再使用 include；改用 `scripts/build-office.py` 生成完整上班配置（见下一台对应的「上班配置改为脚本生成完整文件」）。场景（连公司 Wi-Fi 自动切上班配置）在手机、Mac 均已生效。
 
 ## 2026-12-16 — 恢复 V.PS 东京并新建日本节点自动切换组；TmhHost 默认改 REALITY
 <!-- project-log-id: shadow-20261216-japan-fallback -->
 
-- 状态：配置已改，已推送到远程；待在 Shadowrocket 更新远程配置并验证。
+- 状态：已验证完成。Mac 实测：日本节点组自动使用 Lightsail（出口 54.178.201.231，东京），V.P.S 作为备用；顺序已按上文改为 Lightsail 优先。
 - 范围：Shadowrocket.conf、project-log.md。
 - 任务背景：12-14 因怀疑 V.PS IP 被 Meta 判定受限地区而移除该分组；用户确认当时是 Muse 自身事故，V.PS 实际稳定，希望与 Lightsail 合并为日本节点组。另外 TmhHost 的 Hysteria2 线路不稳定。
 - 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)，用于远程配置更新。
 - 实际完成：恢复 `🗼 V.PS东京`（只含两个 V.PS 节点，默认 REALITY）；新增 `🇯🇵 日本节点 = fallback`，V.PS 为主、Lightsail 为备，每 300 秒用 generate_204 测试；各服务分组中的 `🇯🇵 Lightsail东京` 选项替换为 `🇯🇵 日本节点`；🚀 节点选择、Meta、X / 推特、油管视频默认改为日本节点；`🏠 TmhHost住宅IP` 默认改为 TmhHost LA REALITY。
 - 决策与口径：两层结构（日本节点 → 供应商分组 → 节点），供应商分组不再包含 🚀 节点选择 等回指，避免循环；静态检查通过（成员、默认值、规则引用、无循环）。
-- 待确认 / 下一步：客户端更新远程配置后，核对各分组本地选择、日本节点组的测试结果与实际出口。
+- 后续验证：客户端更新后，各分组默认值与仓库一致（🚀 节点选择、Meta、X / 推特、油管视频 → 🇯🇵 日本节点；AI → 🏠 TmhHost住宅IP）；日本节点组顺序已改为 Lightsail 优先（Lightsail Hysteria2 → Lightsail REALITY → V.PS REALITY → V.PS Hysteria2）。
+- 待确认 / 下一步：无。
 
 ## 2026-12-16 — Paseo 域名归入代码托管分组
 <!-- project-log-id: shadow-20261216-paseo-code-hosting -->
 
-- 状态：配置已改，已推送到远程；待在 Shadowrocket 更新远程配置并验证。
+- 状态：已验证完成。Mac 本地配置已包含新规则；`paseo plugin update --all --check --json` 连续多轮 12 个插件 0 报错，plugins.paseo.sh 出口为东京。
 - 范围：Shadowrocket.conf、project-log.md。
 - 任务背景：Paseo 插件更新（Paseo Cafe）访问 plugins.paseo.sh 时频繁失败；排查发现 paseo 相关域名无专门规则，落到 `FINAL,🐟 漏网之鱼`，跟随当时的洛杉矶节点，约四分之一请求断开；切到 Lightsail 东京后稳定。
 - 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)，用于远程配置更新。
 - 实际完成：在 GitHub/GitLab/Atlassian 规则集之后新增 `DOMAIN-SUFFIX,paseo.sh` 与 `DOMAIN-SUFFIX,paseo.cafe`，均指向 `🐱 代码托管`（覆盖 plugins.paseo.sh、relay.paseo.sh、paseo.cafe）；分组成员与默认选择未改。
 - 决策与口径：规则只指服务组，不直接指节点组；registry.npmjs.org（插件依赖下载）本次未纳入，仍走漏网之鱼。
-- 待确认 / 下一步：Shadowrocket 更新远程配置后，核对本地保存的分组选择未被重置，再在 Paseo Cafe 验证插件更新。
+- 后续：当日更新配置后曾出现本机分组选择变化——🔍 谷歌服务 从 🏠 TmhHost住宅IP 变为 🚀 节点选择、在公司走代理 变为 🚀 节点选择（原因未确认，疑为更新配置时本地选择被重置）；前者保持现状（日本节点），后者改由「场景 + 上班配置」按公司 Wi-Fi 自动切换。
+- 待确认 / 下一步：无。
 
 ## 2026-12-07 — X 规则独立分组与「在公司走代理」默认改直连
 <!-- project-log-id: shadow-20261207-x-company-proxy -->
