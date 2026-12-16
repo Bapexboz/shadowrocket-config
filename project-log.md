@@ -1,5 +1,16 @@
 # 项目会话日志
 
+## 2026-12-16 — 飞书域名归入办公地址
+<!-- project-log-id: shadow-20261216-lark-office -->
+
+- 状态：配置已改，已推送到远程；待客户端更新后验证。
+- 范围：Shadowrocket.conf、Shadowrocket-Office.conf（脚本生成）、project-log.md。
+- 任务背景：排查手机上美团偶尔很慢。手机代理日志（12:29–12:37，289 条）显示美团全部直连，未误走代理；启动时 httpdns.meituan.com、百度与阿里云 HTTPDNS 被 🧱 DNS 防泄露 拦截（是否导致变慢未证实，用户决定暂不处理）。同时发现 ccm16-frontier-my.larkoffice.com 落到 FINAL 走日本节点。
+- 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)。
+- 实际完成：新增 larkoffice.com、feishu.cn、larksuite.com → 🏢 办公地址（默认 DIRECT）。
+- 决策与口径：美团直连规则与 HTTPDNS 放行本次不做。
+- 待确认 / 下一步：客户端更新两份配置后，确认飞书请求命中 🏢 办公地址 → DIRECT。
+
 ## 2026-12-16 — 配置体检与小修
 <!-- project-log-id: shadow-20261216-review-fixes -->
 
