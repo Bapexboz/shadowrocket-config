@@ -3,7 +3,7 @@
 ## 2026-12-16 — 公司里只让微信语音输入走代理
 <!-- project-log-id: shadow-20261216-wetype-only -->
 
-- 状态：配置已改，已推送到远程；待在公司网络下验证语音输入与微信直连。
+- 状态：已验证完成。2026-12-16 公司网络下 Mac 实测：微信、公众号、支付 TLS 握手 0.06–0.10 秒（直连），wetype.weixin.qq.com 0.9–2.0 秒（代理）；Mac 与手机语音输入均正常。
 - 范围：Shadowrocket.conf、Shadowrocket-Office.conf（脚本生成）、project-log.md。
 - 任务背景：公司网络下微信输入法语音识别直连不可用，此前 WeChat.list 整体指向「在公司走代理」，上班配置下整个微信（含微信支付 tenpay）走日本节点，延迟高且有风控风险。
 - 实际完成：Mac 上监听 WeType 进程连接，语音输入期间只有一条到 wetype.weixin.qq.com:443 的长连接；WeChat.list 改指 `🔒 国内服务`；6 条输入法显式规则保留在 WeChat.list 之前并更新注释；重新生成上班配置。
@@ -13,7 +13,7 @@
 ## 2026-12-16 — 上班配置改为脚本生成完整文件
 <!-- project-log-id: shadow-20261216-office-generated -->
 
-- 状态：配置已改，已推送到远程；待手机更新上班配置并验证。
+- 状态：已验证完成。手机与 Mac 场景均按公司 Wi-Fi 自动切到上班配置，规则与分组齐全。
 - 范围：scripts/build-office.py（新增）、Shadowrocket-Office.conf、project-log.md。
 - 任务背景：手机上场景已能按公司 Wi-Fi 切到上班配置，但上班配置只显示一个分组；本机主配置名为「shadowrocket」，与 `include = Shadowrocket.conf` 对不上，include 很可能未生效。
 - 线上资源：[GitHub 仓库](https://github.com/Bapexboz/shadowrocket-config)。
