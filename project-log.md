@@ -10,7 +10,8 @@
 - 实际完成：在 Google.list 前新增 13 条 Google AI 域名→🤖 AI 服务（未整体前移 Gemini.list，避免 apis.google.com 与 colab 关键字带走 Google 登录）；TmhHost 组只保留自身两个节点；微软/苹果推送/电报/TikTok 写明默认值（与现状一致）；删除重复规则与 bypass-system。静态检查通过。
 - 决策与口径：节点实测（公司网络）V.PS REALITY 40 次失败 6 次、握手 0.5–2 秒；Lightsail Hysteria2 25/25、握手中位数 0.15 秒。日本节点组顺序待用户决定。
 - 追加：用户决定日本节点组改为 Lightsail 优先（Lightsail Hysteria2 → Lightsail REALITY → V.PS REALITY → V.PS Hysteria2）。
-- 待确认 / 下一步：客户端更新两份配置；确认 Gemini 走 TmhHost、日本节点组自动选中 Lightsail。
+- 追加：Grok（grok.com、x.ai）与 Cursor（cursor.com、cursor.sh、cursorapi.com）改走 🤖 AI 服务；Ⓜ️ 微软服务 默认改为 DIRECT。
+- 待确认 / 下一步：客户端更新两份配置；确认 Gemini/Grok/Cursor 走 TmhHost、日本节点组自动选中 Lightsail、微软 365 直连可用（个人版 OneDrive 直连可能不稳）。
 
 ## 2026-12-16 — 公司里只让微信语音输入走代理
 <!-- project-log-id: shadow-20261216-wetype-only -->
