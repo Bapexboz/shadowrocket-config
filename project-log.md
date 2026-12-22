@@ -1,5 +1,14 @@
 # 项目会话日志
 
+## 2026-12-22 — 从 tun-excluded-routes 移除 100.64.0.0/10
+<!-- project-log-id: shadow-20261222-tun-excluded-tailnet -->
+
+- 状态：配置已修改并推送至远端，待用户同步配置并重连 Shadowrocket 后验证。
+- 范围：Shadowrocket.conf、Shadowrocket-Office.conf、project-log.md。
+- 任务背景：重连/重载 Shadowrocket 后，系统路由表出现 `100.64.0.0/10 -> en0`，导致 Tailscale 流量在进入虚拟网卡前即被系统绕过，无法命中 `TAILSCALE` 规则。
+- 实际完成：从 `Shadowrocket.conf` 与 `Shadowrocket-Office.conf` 的 `[General]` 中 `tun-excluded-routes` 移除 `100.64.0.0/10`。
+- 待确认 / 下一步：用户从 GitHub 同步配置并重连 Shadowrocket 后，再验证 `100.127.198.39:22` 与 `100.94.31.95:22` 连通性。
+
 ## 2026-12-22 — 放行 Tailnet 100.64.0.0/10 走内置 Tailscale
 <!-- project-log-id: shadow-20261222-tailnet-tailscale -->
 
