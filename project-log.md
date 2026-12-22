@@ -1,5 +1,15 @@
 # 项目会话日志
 
+## 2026-12-22 — 放行 Tailnet 100.64.0.0/10 走内置 Tailscale
+<!-- project-log-id: shadow-20261222-tailnet-tailscale -->
+
+- 状态：配置已修改并推送至远端，待用户同步配置后验证连通性。
+- 范围：Shadowrocket.conf、Shadowrocket-Office.conf、project-log.md。
+- 任务背景：本机通过 Shadowrocket 内置 Tailscale 访问树莓派（`100.94.31.95:22`）超时，树莓派侧抓包未收到连接包。
+- 排查结论：`100.94.31.95` 虽已进入 `utun9`，但命中 `Lan.list` 中的 `IP-CIDR,100.64.0.0/10,no-resolve`，被归入 `🏠 私有网络`（默认 `DIRECT`），未能转入内置 Tailscale 模块。
+- 实际完成：在 `Shadowrocket.conf` 与 `Shadowrocket-Office.conf` 的 `[Rule]` 中 `Lan.list` 之前各新增 `IP-CIDR,100.64.0.0/10,TAILSCALE,no-resolve`，不改动 `tun-excluded-routes` 及其他配置。
+- 待确认 / 下一步：用户从 GitHub 同步配置后，再验证 `100.94.31.95:22` 连通性。
+
 ## 2026-12-22 — 办公配置独立拆分、REALITY 优先及 Ark Agent Plan 放行
 <!-- project-log-id: shadow-20261222-office-split-ark -->
 
