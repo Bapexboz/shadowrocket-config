@@ -1,5 +1,22 @@
 # 项目会话日志
 
+## 2026-12-22 — 办公配置独立拆分、REALITY 优先及 Ark Agent Plan 放行
+<!-- project-log-id: shadow-20261222-office-split-ark -->
+
+- 状态：已验证完成（Mac，公司网络，Shadowrocket-Office.conf 生效）。
+- 范围：Shadowrocket-Office.conf、project-log.md（Shadowrocket.conf 日常版未改动）。
+- 任务背景：接入字节内部 Agent Plan（Ark Connector 本地代理 `127.0.0.1:18322`）并挂载到 Magpie（`127.0.0.1:3425`）供 Paseo/Codex 调用时，开启 Shadowrocket 办公配置会出现全部 8 个模型 `504 upstream_timeout`。同时希望将工作场景与日常场景配置彻底拆分，并在工作场景优先使用 REALITY 节点（Hysteria2 在公司网络下连接不稳定）。
+- 排查结论：通过 `ark-agentd`（`agentd.log`）、`lsof` 实时连接抓包及 `dscacheutil`/`dig` 排查，确认原配置虽已放行 `bytedance.net/com`，但 Ark Agent Plan 实际链路跨了三类未在白名单内的域名，导致被 Shadowrocket 分配 Fake-IP（`198.18.0.x`）并走代理转发而连接公司内网网关超时：
+  1. 大模型网关：`ark-ap-southeast.byteintl.net`（以及遥测 `pc-mon-bd.byteintlapi.com`），原配置缺少 `byteintl.net` / `byteintlapi.com`；
+  2. CNAME 跳转：`ark.bytedance.net` CNAME 指向 `inner-all.toutiao-internal-all2-v3.lf.bytelb.net`（真实内网 IP `10.8.7.221`），原配置缺少 `bytelb.net`；
+  3. 火山数据面：`datapro.hqd.cn-beijing.volces.com`（CNAME 指向 `*.volceapi.com`），原配置缺少 `volces.com` / `volceapi.com`。
+- 实际完成：
+  1. 彻底拆分：`Shadowrocket-Office.conf` 改为独立维护（移除由 `scripts/build-office.py` 自动生成的头部限制），日常版 `Shadowrocket.conf` 保持不变；
+  2. 节点策略调整：`🇯🇵 Lightsail东京` 默认节点改为 `Lightsail Tokyo REALITY`；`🇯🇵 日本节点` fallback 顺序调整为 `Lightsail Tokyo REALITY → V.PS Tokyo REALITY → Lightsail Tokyo Hysteria2 → V.PS Tokyo Hysteria2`；
+  3. 放行内网域名：在 `always-real-ip`、`[Rule]`（`🏢 办公地址`）和 `[Host]`（`server:system`）三处同步补齐 `volces.com`、`volcengine.com`、`volceapi.com`、`bytelb.net`、`byteintl.net`、`byteintl.com`、`byteintlapi.com`。
+- 决策与口径：不修改 `🐟 漏网之鱼` 为直连，也不使用 `DOMAIN-KEYWORD,byte` 宽泛匹配（`always-real-ip` 不支持 keyword，且易误伤含 `byte` 的外部站点），仅按精确域名后缀放行。
+- 验证结果：更新配置并重连 Shadowrocket 后，Mac 下 `ark-ap-southeast.byteintl.net` 解析至内网真实 IP（`10.13.35.213` 等），通过 Magpie（`127.0.0.1:3425/v1/responses`）调用 `ark-agent-plan/deepseek-v4.1-flash-1214` 端到端返回 `HTTP 200`。
+
 ## 2026-12-16 — 美团 App 偶发变慢排查（不改配置，观察中）
 <!-- project-log-id: shadow-20261216-meituan-check -->
 
