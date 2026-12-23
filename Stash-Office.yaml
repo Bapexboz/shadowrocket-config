@@ -1,0 +1,473 @@
+# ═════════════════════════════════════════════════════════════════
+# Stash 办公室版配置文件（公开脱敏存档；真实节点 IP / UUID / 密码仅保存在本地 Stash）
+# 包含：自建 VPS (V.PS 东京 / TmhHost 洛杉矶)、
+#       内置 Tailscale 组网、公司办公直连、AI 服务及全部分流规则
+# ═════════════════════════════════════════════════════════════════
+
+mixed-port: 7890
+allow-lan: true
+bind-address: '*'
+mode: rule
+log-level: info
+external-controller: '127.0.0.1:9090'
+ipv6: false
+
+# ──────────────── DNS 配置 ────────────────
+dns:
+  enable: true
+  ipv6: false
+  default-nameserver:
+    <YOUR_SERVER_IP> 10.1.0.2
+    - 10.2.0.2
+    - 223.5.5.5
+    - 119.29.29.29
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  use-hosts: true
+  nameserver:
+    <YOUR_SERVER_IP> https://dns.alidns.com/dns-query
+    - system
+    - 119.29.29.29
+    - 223.5.5.5
+  nameserver-policy:
+    "+.bytedance.net":
+      - system
+    "+.bytedance.com":
+      - system
+    "+.byted.org":
+      - system
+    "+.tiktok-row.net":
+      - system
+    "+.larksuite.com":
+      - system
+    "+.typora.io":
+      - system
+    "+.tailscale.com":
+      - system
+      - https://dns.alidns.com/dns-query
+    "+.tailscale.io":
+      - system
+      - https://dns.alidns.com/dns-query
+    "+.ts.net":
+      - system
+      - https://dns.alidns.com/dns-query
+  fallback:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
+  fake-ip-filter:
+    # 办公直连域名使用真实 IP，避免公司内部系统异常
+    - "+.bytedance.net"
+    - "+.bytedance.com"
+    - "+.byted.org"
+    - "+.tiktok-row.net"
+    - "+.larksuite.com"
+    - "+.typora.io"
+    - "+.otty.sh"
+    # Tailscale 域名及局域网保留真实 IP / 绕过 Fake-IP
+    - "+.ts.net"
+    - "+.tailscale.com"
+    - "+.tailscale.io"
+    - "*.local"
+    - "localhost"
+    - "localhost.weixin.qq.com"
+    # 苹果服务与常用验证
+    - "+.apple.com"
+    - "+.icloud.com"
+    - "+.apple-cloudkit.com"
+    - "+.cdn-apple.com"
+    - "+.mzstatic.com"
+    # AI 认证
+    - "chatgpt.com"
+    - "*.chatgpt.com"
+    - "+.openai.com"
+
+# ──────────────── 本地 Hosts 映射 ────────────────
+hosts:
+  localhost.weixin.qq.com: 127.0.0.1
+  localhost: 127.0.0.1
+
+# ──────────────── 节点定义 ────────────────
+proxies:
+  # 1. 内置 Tailscale 节点
+  - name: Tailscale
+    type: tailscale
+    hostname: work-stash
+    exit-node: vps-tokyo.tail4cde54.ts.net
+    auto-route-disabled: false
+    accept-inbound: true
+    advertise-exit-node: true
+    direct-peer-udp: true
+
+  # 2. V.PS 东京自建节点
+  - name: "V.PS Tokyo REALITY"
+    type: vless
+    server: <YOUR_SERVER_IP>
+    port: 443
+    uuid: <YOUR_UUID>
+    flow: xtls-rprx-vision
+    network: tcp
+    tls: true
+    client-fingerprint: chrome
+    servername: addons.mozilla.org
+    reality-opts:
+      public-key: <YOUR_REALITY_PUBLIC_KEY>
+      short-id: <YOUR_REALITY_SHORT_ID>
+    udp: true
+
+  - name: "V.PS Tokyo Hysteria2"
+    type: hysteria2
+    server: <YOUR_SERVER_IP>
+    port: 443
+    auth: <YOUR_HY2_PASSWORD>
+    sni: www.bing.com
+    skip-cert-verify: true
+    udp: true
+
+  # 3. TmhHost 洛杉矶自建节点
+  - name: "TmhHost LA REALITY"
+    type: vless
+    server: <YOUR_SERVER_IP>
+    port: 443
+    uuid: <YOUR_UUID>
+    flow: xtls-rprx-vision
+    network: tcp
+    tls: true
+    client-fingerprint: chrome
+    servername: addons.mozilla.org
+    reality-opts:
+      public-key: <YOUR_REALITY_PUBLIC_KEY>
+      short-id: <YOUR_REALITY_SHORT_ID>
+      support-x25519mlkem768: true
+    udp: true
+
+  - name: "TmhHost LA Hysteria2"
+    type: hysteria2
+    server: <YOUR_SERVER_IP>
+    port: 443
+    auth: <YOUR_HY2_PASSWORD>
+    sni: www.bing.com
+    skip-cert-verify: true
+    udp: true
+
+  # 4. AWS 日本 (Normandy) 自建节点
+  - name: "AWS JP REALITY"
+    type: vless
+    server: <YOUR_SERVER_IP>
+    port: 443
+    uuid: <YOUR_UUID>
+    flow: xtls-rprx-vision
+    network: tcp
+    tls: true
+    client-fingerprint: chrome
+    servername: www.microsoft.com
+    reality-opts:
+      public-key: <YOUR_REALITY_PUBLIC_KEY>
+      short-id: <YOUR_REALITY_SHORT_ID>
+      support-x25519mlkem768: true
+    udp: true
+
+  - name: "AWS JP Hysteria2"
+    type: hysteria2
+    server: <YOUR_SERVER_IP>
+    port: 443
+    auth: <YOUR_HY2_PASSWORD>
+    sni: www.bing.com
+    skip-cert-verify: true
+    udp: true
+
+# ──────────────── 策略组定义 ────────────────
+proxy-groups:
+  # 办公地址直连优先
+  - name: "🏢 办公地址"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+
+  # 核心出站控制
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+      - "🌋 AWS 东京"
+      - "🔀 Tailscale"
+      - DIRECT
+      - REJECT
+
+  # Tailscale 专用策略组
+  - name: "🔀 Tailscale"
+    type: select
+    proxies:
+      - Tailscale
+      - DIRECT
+
+  # 自建 VPS 子组
+  - name: "🗼 V.PS东京"
+    type: select
+    proxies:
+      - "V.PS Tokyo REALITY"
+      - "V.PS Tokyo Hysteria2"
+
+  - name: "🏠 TmhHost住宅IP"
+    type: select
+    proxies:
+      - "TmhHost LA REALITY"
+      - "TmhHost LA Hysteria2"
+
+  - name: "🌋 AWS 东京"
+    type: select
+    proxies:
+      - "AWS JP REALITY"
+      - "AWS JP Hysteria2"
+
+  # 业务应用分组 (与 Shadowrocket 严格对齐)
+  - name: "🤖 AI 服务"
+    type: select
+    proxies:
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+      - "🌋 AWS 东京"
+      - "🔀 Tailscale"
+      - "🚀 节点选择"
+      - DIRECT
+
+  - name: "Ⓜ️ Meta 服务"
+    type: select
+    proxies:
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+      - "🌋 AWS 东京"
+      - "🔀 Tailscale"
+      - "🚀 节点选择"
+      - DIRECT
+
+  - name: "🍏 苹果服务"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+
+  - name: "🍎 苹果推送"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - DIRECT
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+
+  - name: "📱 TikTok"
+    type: select
+    proxies:
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+      - "🌋 AWS 东京"
+      - DIRECT
+      - "🚀 节点选择"
+
+  - name: "📈 券商服务"
+    type: select
+    proxies:
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+      - "🌋 AWS 东京"
+      - DIRECT
+      - "🚀 节点选择"
+
+  - name: "🏠 私有网络"
+    type: select
+    proxies:
+      - DIRECT
+      - "🔀 Tailscale"
+      - "🚀 节点选择"
+
+  - name: "🔒 国内服务"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+
+  - name: "🌍 非中国"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🏠 TmhHost住宅IP"
+      - "🗼 V.PS东京"
+
+  - name: "🛑 广告拦截"
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+  - name: "🧱 DNS 防泄露"
+    type: select
+    proxies:
+      - REJECT
+      - "🚀 节点选择"
+      - DIRECT
+
+# ──────────────── 远程规则集 ────────────────
+rule-providers:
+  BlockHttpDNS:
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BlockHttpDNS/BlockHttpDNS.yaml"
+    path: ./rules/BlockHttpDNS.yaml
+    interval: 86400
+
+  Advertising:
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Advertising/Advertising.yaml"
+    path: ./rules/Advertising.yaml
+    interval: 86400
+
+  AI:
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/LingJingMaster/Shadowrocket-Rules/refs/heads/main/AI.list"
+    path: ./rules/AI.list
+    interval: 86400
+
+  Claude:
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml"
+    path: ./rules/Claude.yaml
+    interval: 86400
+
+  Gemini:
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml"
+    path: ./rules/Gemini.yaml
+    interval: 86400
+
+  BardAI:
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BardAI/BardAI.yaml"
+    path: ./rules/BardAI.yaml
+    interval: 86400
+
+  Lan:
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Lan/Lan.yaml"
+    path: ./rules/Lan.yaml
+    interval: 86400
+
+  TikTok:
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.yaml"
+    path: ./rules/TikTok.yaml
+    interval: 86400
+
+  HK_Broker:
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/LingJingMaster/Shadowrocket-Rules/refs/heads/main/HK_Broker.list"
+    path: ./rules/HK_Broker.list
+    interval: 86400
+
+  ApplePush:
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/LingJingMaster/Shadowrocket-Rules/refs/heads/main/ApplePush.list"
+    path: ./rules/ApplePush.list
+    interval: 86400
+
+  WeChat:
+    behavior: classical
+    format: yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/WeChat/WeChat.yaml"
+    path: ./rules/WeChat.yaml
+    interval: 86400
+
+# ──────────────── 分流规则 ────────────────
+rules:
+  # 1. 办公内部域名与本地直连（优先于所有规则）
+  - DOMAIN-SUFFIX,bytedance.net,🏢 办公地址
+  - DOMAIN-SUFFIX,tiktok-row.net,🏢 办公地址
+  - DOMAIN-SUFFIX,bytedance.com,🏢 办公地址
+  - DOMAIN-SUFFIX,byted.org,🏢 办公地址
+  - DOMAIN-SUFFIX,larksuite.com,🏢 办公地址
+  - DOMAIN-SUFFIX,otty.sh,🏠 TmhHost住宅IP
+  - DOMAIN,localhost.weixin.qq.com,DIRECT
+
+  # 1.5 在公司也必须走代理：微信与微信输入法（WeType）语音识别
+  - DOMAIN-SUFFIX,edgeless.cdn.myqcloud.com,🏠 TmhHost住宅IP
+  - DOMAIN-SUFFIX,wetype.wxqcloud.qq.com,🏠 TmhHost住宅IP
+  - DOMAIN-SUFFIX,wetype.weixin.qq.com,🏠 TmhHost住宅IP
+  - DOMAIN-SUFFIX,wetype995.weixin.qq.com,🏠 TmhHost住宅IP
+  - DOMAIN,shortconn.im.qcloud.com,🏠 TmhHost住宅IP
+  - RULE-SET,WeChat,🏠 TmhHost住宅IP
+
+  # 1.6 Meta、Muse 及其登录、资源和云端服务
+  - DOMAIN-SUFFIX,muse.ai,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,meta.ai,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,meta.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,metaaivm.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,facebook.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,facebook.net,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,fb.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,fb.me,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,fbcdn.net,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,fbsbx.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,instagram.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,cdninstagram.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,messenger.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,whatsapp.com,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,whatsapp.net,Ⓜ️ Meta 服务
+  - DOMAIN,hatch.ecto1.ai,Ⓜ️ Meta 服务
+  - DOMAIN,node.hatch.one,Ⓜ️ Meta 服务
+  - DOMAIN-SUFFIX,customer.prod.willow606.com,Ⓜ️ Meta 服务
+  - DOMAIN,meta-ohttp-relay-prod.fastly-edge.com,Ⓜ️ Meta 服务
+  - DOMAIN,meta-ohttp-relay-dev.fastly-edge.com,Ⓜ️ Meta 服务
+  - DOMAIN,meta-ohttp-config-prod.fastly-edge.com,Ⓜ️ Meta 服务
+  - DOMAIN,meta.privacy-gateway.cloudflare.com,Ⓜ️ Meta 服务
+  - DOMAIN,meta.hpke-keys.privacy-gateway.cloudflare.com,Ⓜ️ Meta 服务
+
+  # 2. Tailscale 虚拟网段与局域网
+  - IP-CIDR,100.64.0.0/10,🔀 Tailscale,no-resolve
+  - DOMAIN-SUFFIX,ts.net,🔀 Tailscale
+  - DOMAIN-SUFFIX,local,🏠 私有网络
+  - DOMAIN-SUFFIX,in-addr.arpa,🏠 私有网络
+  - DOMAIN-SUFFIX,ip6.arpa,🏠 私有网络
+  - RULE-SET,Lan,🏠 私有网络
+
+  # 3. DNS 防泄露与广告拦截
+  - RULE-SET,BlockHttpDNS,🧱 DNS 防泄露
+  - RULE-SET,Advertising,🛑 广告拦截
+
+  # 4. 关键代理服务分流
+  - DOMAIN-SUFFIX,supermemory.ai,🤖 AI 服务
+  - DOMAIN-SUFFIX,typesafe.ai,🤖 AI 服务
+  - RULE-SET,AI,🤖 AI 服务
+  - RULE-SET,Claude,🤖 AI 服务
+  - RULE-SET,Gemini,🤖 AI 服务
+  - RULE-SET,BardAI,🤖 AI 服务
+  - RULE-SET,TikTok,📱 TikTok
+  - RULE-SET,HK_Broker,📈 券商服务
+  - RULE-SET,ApplePush,🍎 苹果推送
+
+  # 5. 兜底全部直连（公司网络直出）
+  - MATCH,🐟 漏网之鱼
